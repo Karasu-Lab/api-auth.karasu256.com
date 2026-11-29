@@ -103,7 +103,7 @@ export class ListOAuthClientInfoDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/oauth-client-info' && this.context.request.method === 'GET';
+    return this.context.pathname === '/api/v1/oauth-client-info' && this.context.request.method === 'GET';
   }
 
   async handle(): Promise<Response> {
@@ -186,8 +186,8 @@ export class GetOAuthClientInfoDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    if (!this.context.pathname.startsWith('/api/oauth-client-info/') || this.context.request.method !== 'GET') return false;
-    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/oauth-client-info/'.length));
+    if (!this.context.pathname.startsWith('/api/v1/oauth-client-info/') || this.context.request.method !== 'GET') return false;
+    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/v1/oauth-client-info/'.length));
     return true;
   }
 
@@ -235,8 +235,8 @@ export class UpsertOAuthClientInfoDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    if (!this.context.pathname.startsWith('/api/oauth-client-info/') || this.context.request.method !== 'PUT') return false;
-    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/oauth-client-info/'.length));
+    if (!this.context.pathname.startsWith('/api/v1/oauth-client-info/') || this.context.request.method !== 'PUT') return false;
+    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/v1/oauth-client-info/'.length));
     return true;
   }
 
@@ -362,12 +362,12 @@ export class PrepareOAuthClientIconDispatch implements Dispatchable {
 
   matches(): boolean {
     if (
-      !this.context.pathname.startsWith('/api/oauth-client-info/') ||
+      !this.context.pathname.startsWith('/api/v1/oauth-client-info/') ||
       !this.context.pathname.endsWith('/icon') ||
       this.context.request.method !== 'POST'
     )
       return false;
-    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/oauth-client-info/'.length, -'/icon'.length));
+    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/v1/oauth-client-info/'.length, -'/icon'.length));
     return true;
   }
 
@@ -406,12 +406,12 @@ export class CompleteOAuthClientIconDispatch implements Dispatchable {
 
   matches(): boolean {
     if (
-      !this.context.pathname.startsWith('/api/oauth-client-info/') ||
+      !this.context.pathname.startsWith('/api/v1/oauth-client-info/') ||
       !this.context.pathname.endsWith('/icon/complete') ||
       this.context.request.method !== 'POST'
     )
       return false;
-    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/oauth-client-info/'.length, -'/icon/complete'.length));
+    this.clientId = decodeURIComponent(this.context.pathname.slice('/api/v1/oauth-client-info/'.length, -'/icon/complete'.length));
     return true;
   }
 

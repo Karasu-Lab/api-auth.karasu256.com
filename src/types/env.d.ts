@@ -59,5 +59,6 @@ declare global {
     STORAGE_PRESIGN_TTL_SECONDS?: string;
     UPLOAD_INTENT_TTL_SECONDS?: string;
     ASSETLINK_HOST?: string;
+    SERVER_VERSION?: string;
   }
 }

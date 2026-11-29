@@ -34,7 +34,7 @@ export class VerifyApiKeyDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/api-keys/verify' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/api-keys/verify' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
@@ -56,7 +56,7 @@ export class IssueApiKeyDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/internal/api-keys' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/internal/api-keys' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
@@ -83,7 +83,7 @@ export class ListApiKeysDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/api-keys' && this.context.request.method === 'GET';
+    return this.context.pathname === '/api/v1/api-keys' && this.context.request.method === 'GET';
   }
 
   async handle(): Promise<Response> {
@@ -120,8 +120,8 @@ export class GetApiKeyDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    if (!this.context.pathname.startsWith('/api/api-keys/') || this.context.request.method !== 'GET') return false;
-    this.keyId = decodeURIComponent(this.context.pathname.slice('/api/api-keys/'.length));
+    if (!this.context.pathname.startsWith('/api/v1/api-keys/') || this.context.request.method !== 'GET') return false;
+    this.keyId = decodeURIComponent(this.context.pathname.slice('/api/v1/api-keys/'.length));
     return true;
   }
 
@@ -163,12 +163,12 @@ export class UpdateApiKeyPermissionsDispatch implements Dispatchable {
 
   matches(): boolean {
     if (
-      !this.context.pathname.startsWith('/api/api-keys/') ||
+      !this.context.pathname.startsWith('/api/v1/api-keys/') ||
       !this.context.pathname.endsWith('/permissions') ||
       this.context.request.method !== 'PUT'
     )
       return false;
-    this.keyId = decodeURIComponent(this.context.pathname.slice('/api/api-keys/'.length, -'/permissions'.length));
+    this.keyId = decodeURIComponent(this.context.pathname.slice('/api/v1/api-keys/'.length, -'/permissions'.length));
     return true;
   }
 
@@ -204,7 +204,7 @@ export class CreateApiKeyDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/api-keys' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/api-keys' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
@@ -250,8 +250,8 @@ export class DeleteApiKeyDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    if (!this.context.pathname.startsWith('/api/api-keys/') || this.context.request.method !== 'DELETE') return false;
-    this.keyId = decodeURIComponent(this.context.pathname.slice('/api/api-keys/'.length));
+    if (!this.context.pathname.startsWith('/api/v1/api-keys/') || this.context.request.method !== 'DELETE') return false;
+    this.keyId = decodeURIComponent(this.context.pathname.slice('/api/v1/api-keys/'.length));
     return true;
   }
 
@@ -280,7 +280,7 @@ export class ListPermissionsDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/permissions' && this.context.request.method === 'GET';
+    return this.context.pathname === '/api/v1/permissions' && this.context.request.method === 'GET';
   }
 
   async handle(): Promise<Response> {

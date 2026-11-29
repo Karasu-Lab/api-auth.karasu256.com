@@ -6,8 +6,8 @@ import { getAppJwt, getAppPublicLink } from '../lib/github-app';
 import { getProviderAccessToken } from '../lib/provider-profile';
 import { withAuth } from '../lib/request-auth';
 
-const GITHUB_USER_PATH = /^\/api\/internal\/users\/([^/]+)\/github\/user$/;
-const GITHUB_REPOSITORIES_PATH = /^\/api\/internal\/users\/([^/]+)\/github\/repositories$/;
+const GITHUB_USER_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/github\/user$/;
+const GITHUB_REPOSITORIES_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/github\/repositories$/;
 
 const userIdSchema = z.string().min(1);
 
@@ -114,7 +114,7 @@ export class GithubAppInstallUrlDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.request.method === 'GET' && this.context.pathname === '/api/internal/github-app/install-url';
+    return this.context.request.method === 'GET' && this.context.pathname === '/api/v1/internal/github-app/install-url';
   }
 
   async handle(): Promise<Response> {
@@ -131,7 +131,7 @@ export class GithubAppTokenDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.request.method === 'POST' && this.context.pathname === '/api/internal/github-app/token';
+    return this.context.request.method === 'POST' && this.context.pathname === '/api/v1/internal/github-app/token';
   }
 
   async handle(): Promise<Response> {

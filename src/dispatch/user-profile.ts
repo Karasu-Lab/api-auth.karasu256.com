@@ -6,7 +6,7 @@ import { createDb } from '../db/create-db';
 import { users } from '../db/schema';
 import type { Dispatchable, DispatchContext } from '../lib/dispatch';
 
-const PROFILE_PATH = /^\/api\/internal\/users\/([^/]+)\/profile$/;
+const PROFILE_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/profile$/;
 
 function matchUserId(pathname: string): string | null {
   const match = PROFILE_PATH.exec(pathname);

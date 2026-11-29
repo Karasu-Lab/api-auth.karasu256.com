@@ -108,8 +108,8 @@ async function runDispatch(auth: AuthInstance, accessToken: string): Promise<Res
       BETTER_AUTH_URL: 'https://auth.test',
       DATABASE_URL: 'postgres://unused',
     } as Env,
-    request: new Request('https://api-auth.test/api/internal/mcp/session-token', { method: 'POST' }),
-    pathname: '/api/internal/mcp/session-token',
+    request: new Request('https://api-auth.test/api/v1/internal/mcp/session-token', { method: 'POST' }),
+    pathname: '/api/v1/internal/mcp/session-token',
     body: { accessToken },
   };
   return new McpSessionTokenDispatch(context).handle();

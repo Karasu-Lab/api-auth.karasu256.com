@@ -109,7 +109,7 @@ describe('OAuth sign-in through the proxy host', () => {
     );
     expect(started.status).toBe(200);
     const { url: continueUrl } = (await started.json()) as { url: string };
-    expect(continueUrl.startsWith(`${BASE_URL}/api/oauth/link/continue?ticket=`)).toBe(true);
+    expect(continueUrl.startsWith(`${BASE_URL}/api/v1/oauth/link/continue?ticket=`)).toBe(true);
 
     const continued = await worker.fetch(new Request(continueUrl));
     expect(continued.status).toBe(302);

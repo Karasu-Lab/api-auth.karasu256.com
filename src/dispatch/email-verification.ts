@@ -11,7 +11,7 @@ export class ResendVerificationEmailDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/email-verification/resend' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/email-verification/resend' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
