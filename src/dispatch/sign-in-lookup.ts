@@ -14,7 +14,7 @@ export class SignInLookupDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/sign-in/lookup' && this.context.request.method === 'GET';
+    return this.context.pathname === '/api/v1/sign-in/lookup' && this.context.request.method === 'GET';
   }
 
   async handle(): Promise<Response> {

@@ -29,7 +29,7 @@ export class CreateTestAccountDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/test/accounts' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/test/accounts' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
@@ -68,7 +68,7 @@ export class DeleteTestAccountDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/test/accounts' && this.context.request.method === 'DELETE';
+    return this.context.pathname === '/api/v1/test/accounts' && this.context.request.method === 'DELETE';
   }
 
   async handle(): Promise<Response> {

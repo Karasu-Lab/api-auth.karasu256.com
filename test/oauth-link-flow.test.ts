@@ -138,7 +138,7 @@ async function startNativeLink(providerId: string, cookie: string): Promise<{ au
   );
   expect(started.status).toBe(200);
   const { url } = (await started.json()) as { url: string };
-  expect(url.startsWith(`${BASE_URL}/api/oauth/link/continue?ticket=`)).toBe(true);
+  expect(url.startsWith(`${BASE_URL}/api/v1/oauth/link/continue?ticket=`)).toBe(true);
 
   const continued = await handleOAuthLinkHandoff(env, new Request(url));
   expect(continued.status).toBe(302);
@@ -156,7 +156,7 @@ async function startNativeSignIn(providerId: string): Promise<{ authorizeUrl: UR
   );
   expect(started.status).toBe(200);
   const { url } = (await started.json()) as { url: string };
-  expect(url.startsWith(`${BASE_URL}/api/oauth/link/continue?ticket=`)).toBe(true);
+  expect(url.startsWith(`${BASE_URL}/api/v1/oauth/link/continue?ticket=`)).toBe(true);
 
   const continued = await handleOAuthLinkHandoff(env, new Request(url));
   expect(continued.status).toBe(302);

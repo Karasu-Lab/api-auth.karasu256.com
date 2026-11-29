@@ -17,14 +17,14 @@ import {
 import { TENANT_SETUP_ROLES, requireTenantRole } from '../lib/tenant';
 
 function tenantSegment(pathname: string, suffix: string): string | null {
-  const prefix = '/api/internal/tenants/';
+  const prefix = '/api/v1/internal/tenants/';
   if (!pathname.startsWith(prefix) || !pathname.endsWith(suffix)) return null;
   const id = pathname.slice(prefix.length, pathname.length - suffix.length);
   return id.length > 0 && !id.includes('/') ? id : null;
 }
 
 function userTenantsSegment(pathname: string): string | null {
-  const prefix = '/api/internal/users/';
+  const prefix = '/api/v1/internal/users/';
   const suffix = '/tenants';
   if (!pathname.startsWith(prefix) || !pathname.endsWith(suffix)) return null;
   const id = pathname.slice(prefix.length, pathname.length - suffix.length);
@@ -32,7 +32,7 @@ function userTenantsSegment(pathname: string): string | null {
 }
 
 function packageSegment(pathname: string, suffix: string): { organizationId: string; packageId: string } | null {
-  const prefix = '/api/internal/tenants/';
+  const prefix = '/api/v1/internal/tenants/';
   if (!pathname.startsWith(prefix) || !pathname.endsWith(suffix)) return null;
   const rest = pathname.slice(prefix.length, pathname.length - suffix.length);
   const parts = rest.split('/');
@@ -443,7 +443,7 @@ export class PushWebhookDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/internal/webhooks/push' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/internal/webhooks/push' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
@@ -500,7 +500,7 @@ export class InstallationWebhookDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/internal/webhooks/installation' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/internal/webhooks/installation' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {

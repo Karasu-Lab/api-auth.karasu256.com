@@ -7,7 +7,7 @@ import { checkMinecraftStatusRateLimit } from '../lib/minecraft-status-rate-limi
 import { MinecraftLinkStatusSetRepository } from '../lib/redis/minecraft-link-status-repositories';
 import { withAuth } from '../lib/request-auth';
 
-const LINK_PATH = /^\/api\/internal\/users\/([^/]+)\/minecraft-link$/;
+const LINK_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/minecraft-link$/;
 
 const linkBodySchema = z.object({
   uuid: z.string().regex(/^[0-9a-f]{32}$/i),
@@ -68,7 +68,7 @@ export class MinecraftVerifyStatusDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/minecraft/verify/status' && this.context.request.method === 'GET';
+    return this.context.pathname === '/api/v1/minecraft/verify/status' && this.context.request.method === 'GET';
   }
 
   async handle(): Promise<Response> {

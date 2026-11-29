@@ -80,7 +80,7 @@ describe('OAuth start through the worker entry', () => {
     );
     expect(response.status).toBe(200);
     const { url } = (await response.json()) as { url: string };
-    expect(url.startsWith(`${BASE_URL}/api/oauth/link/continue?ticket=`)).toBe(true);
+    expect(url.startsWith(`${BASE_URL}/api/v1/oauth/link/continue?ticket=`)).toBe(true);
   });
 
   it('accepts the sign-in request body and returns the continue URL', async () => {
@@ -96,6 +96,6 @@ describe('OAuth start through the worker entry', () => {
     );
     expect(response.status).toBe(200);
     const { url } = (await response.json()) as { url: string };
-    expect(url.startsWith(`${BASE_URL}/api/oauth/link/continue?ticket=`)).toBe(true);
+    expect(url.startsWith(`${BASE_URL}/api/v1/oauth/link/continue?ticket=`)).toBe(true);
   });
 });

@@ -18,6 +18,7 @@ import { handleAuthorizedAppDetails, handleAuthorizedAppList } from './routes/au
 import { handleSecuritySettings } from './routes/security';
 import { handleXboxAppLink, handleXboxCallback, handleXboxLink } from './routes/xbox';
 import { handleOAuthLink, handleOAuthLinkHandoff, handleOAuthSignIn } from './routes/oauth-link';
+import { rewriteLegacyApiRequest } from './lib/api-v1-rewrite';
 
 let resolvedEnv: Env | undefined;
 const env = new Proxy({} as Env, {
@@ -52,19 +53,20 @@ function handleError(error: unknown, request: Request): Response {
 const app = new Elysia({ adapter: CloudflareAdapter, aot: false, normalize: 'typebox' })
   .parser('none', () => ({}))
   .onError(({ error, request }) => handleError(error, request))
-  .get('/api/users/me/providers', ({ request }) => handleProviderList(env, request))
-  .get('/api/users/me/providers/stream', ({ request }) => handleProviderStream(env, request))
-  .get('/api/users/me/authorized-apps', ({ request }) => handleAuthorizedAppList(env, request))
-  .get('/api/users/me/security', ({ request }) => handleSecuritySettings(env, request))
-  .get('/api/users/me/authorized-apps/:id', ({ request, params }) => handleAuthorizedAppDetails(env, request, params.id))
-  .get('/api/users/me/providers/:providerId/details', ({ request, params }) => handleProviderDetails(env, request, params.providerId))
+  .get('/api/version', () => ({ version: env.SERVER_VERSION ?? '' }))
+  .get('/api/v1/users/me/providers', ({ request }) => handleProviderList(env, request))
+  .get('/api/v1/users/me/providers/stream', ({ request }) => handleProviderStream(env, request))
+  .get('/api/v1/users/me/authorized-apps', ({ request }) => handleAuthorizedAppList(env, request))
+  .get('/api/v1/users/me/security', ({ request }) => handleSecuritySettings(env, request))
+  .get('/api/v1/users/me/authorized-apps/:id', ({ request, params }) => handleAuthorizedAppDetails(env, request, params.id))
+  .get('/api/v1/users/me/providers/:providerId/details', ({ request, params }) => handleProviderDetails(env, request, params.providerId))
   .get('/api/auth/callback/xbox', ({ request }) => handleXboxCallback(env, request))
-  .post('/api/oauth/link', ({ request }) => handleOAuthLink(env, request), { parse: 'none' })
-  .post('/api/oauth/sign-in', ({ request }) => handleOAuthSignIn(env, request), { parse: 'none' })
-  .get('/api/oauth/link/continue', ({ request }) => handleOAuthLinkHandoff(env, request))
-  .get('/api/xbox/link',({ request }) => handleXboxLink(env, request))
-  .post('/api/xbox/link', ({ request }) => handleXboxAppLink(env, request))
-  .get('/api/xbox/callback', ({ request }) => handleXboxCallback(env, request))
+  .post('/api/v1/oauth/link', ({ request }) => handleOAuthLink(env, request), { parse: 'none' })
+  .post('/api/v1/oauth/sign-in', ({ request }) => handleOAuthSignIn(env, request), { parse: 'none' })
+  .get('/api/v1/oauth/link/continue', ({ request }) => handleOAuthLinkHandoff(env, request))
+  .get('/api/v1/xbox/link',({ request }) => handleXboxLink(env, request))
+  .post('/api/v1/xbox/link', ({ request }) => handleXboxAppLink(env, request))
+  .get('/api/v1/xbox/callback', ({ request }) => handleXboxCallback(env, request))
   .post(
     '/api/auth/oauth2/client/rotate-secret',
     async ({ request }) => {
@@ -108,7 +110,7 @@ export default {
       const preflight = await handlePreflight(env, request);
       if (preflight) return preflight;
       const rejected = await rejectInvalidSignature(env, request);
-      return await withCors(env, request, rejected ?? (await app.fetch(request)));
+      return await withCors(env, request, rejected ?? (await app.fetch(rewriteLegacyApiRequest(request))));
     } catch (error) {
       return handleError(error, request);
     }

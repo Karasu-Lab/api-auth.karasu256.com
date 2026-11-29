@@ -24,7 +24,7 @@ export class McpSessionTokenDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/internal/mcp/session-token' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/internal/mcp/session-token' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {
@@ -68,7 +68,7 @@ export class McpIconUploadUrlDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.pathname === '/api/internal/mcp/icon-upload-url' && this.context.request.method === 'POST';
+    return this.context.pathname === '/api/v1/internal/mcp/icon-upload-url' && this.context.request.method === 'POST';
   }
 
   async handle(): Promise<Response> {

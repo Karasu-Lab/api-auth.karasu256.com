@@ -75,8 +75,8 @@ describe('McpSessionTokenDispatch', () => {
         DATABASE_URL: 'postgres://unused',
         MCP_URL,
       } as Env,
-      request: new Request('https://api-auth.test/api/internal/mcp/session-token', { method: 'POST' }),
-      pathname: '/api/internal/mcp/session-token',
+      request: new Request('https://api-auth.test/api/v1/internal/mcp/session-token', { method: 'POST' }),
+      pathname: '/api/v1/internal/mcp/session-token',
       body: { accessToken },
     };
     const dispatch = new McpSessionTokenDispatch(context);

@@ -9,7 +9,7 @@ export class ListProvidersDispatch implements Dispatchable {
   }
 
   matches(): boolean {
-    return this.context.request.method === 'GET' && this.context.pathname === '/api/internal/providers';
+    return this.context.request.method === 'GET' && this.context.pathname === '/api/v1/internal/providers';
   }
 
   async handle(): Promise<Response> {

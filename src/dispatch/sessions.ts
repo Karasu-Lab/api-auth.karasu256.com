@@ -9,9 +9,9 @@ import { withAuth } from '../lib/request-auth';
 import { BadRequestError, NotFoundError } from '@karasu-lab/types/server';
 import type { AuthSession, SessionDeviceSource } from '@karasu-lab/types/shared';
 
-const LIST_SESSIONS_PATH = /^\/api\/internal\/users\/([^/]+)\/sessions$/;
-const LIST_SOURCES_PATH = /^\/api\/internal\/users\/([^/]+)\/session-sources$/;
-const REVOKE_SESSION_PATH = /^\/api\/internal\/users\/([^/]+)\/sessions\/([^/]+)$/;
+const LIST_SESSIONS_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/sessions$/;
+const LIST_SOURCES_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/session-sources$/;
+const REVOKE_SESSION_PATH = /^\/api\/v1\/internal\/users\/([^/]+)\/sessions\/([^/]+)$/;
 
 const sessionFilterSchema = z.object({
   userId: z.string().min(1),

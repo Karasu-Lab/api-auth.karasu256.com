@@ -150,7 +150,7 @@ export class OAuthLinkFlow {
       console.error('Failed to create OAuth link handoff:', error);
       return Response.json({ error: 'oauth_link_handoff_failed', reason: 'Could not create a secure OAuth handoff.' }, { status: 500 });
     }
-    const handoffURL = new URL('/api/oauth/link/continue', this.env.BETTER_AUTH_URL);
+    const handoffURL = new URL('/api/v1/oauth/link/continue', this.env.BETTER_AUTH_URL);
     handoffURL.searchParams.set('ticket', ticket);
     return Response.json({ url: handoffURL.toString() }, { headers: { 'cache-control': 'no-store' } });
   }
@@ -177,7 +177,7 @@ export class OAuthLinkFlow {
     const destination = await withAuth(this.env, async (auth: Auth) => {
       const session = await auth.api.getSession({ headers: request.headers });
       if (!session) {
-        const next = encodeURIComponent(`${this.env.BETTER_AUTH_URL.replace(/\/+$/, '')}/api/xbox/link`);
+        const next = encodeURIComponent(`${this.env.BETTER_AUTH_URL.replace(/\/+$/, '')}/api/v1/xbox/link`);
         return `${this.env.AUTH_UI_URL.replace(/\/+$/, '')}/sign-in?next=${next}`;
       }
       if (!this.env.MICROSOFT_CLIENT_ID) return this.linkingUrl();
