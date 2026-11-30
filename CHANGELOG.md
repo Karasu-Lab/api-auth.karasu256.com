@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.1.0...v1.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* point the production Hyperdrive binding at the migrated database ([d8d21cb](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/d8d21cba797a28c1ba8e4d26baee2e2c55d684ce))
+
 ## [1.1.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 
