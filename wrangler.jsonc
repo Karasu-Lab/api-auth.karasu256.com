@@ -30,7 +30,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "858c91ee12f54fb191816dd81a34ffe0",
+      "id": "799313c0c0e543aaa416e39df796ade4",
       "localConnectionString": "postgres://postgres:postgres@localhost:5433/karasu256",
     },
   ],
