@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.1.1...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* add internal endpoints for user image, Firebase uid and linked providers ([b808a27](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/b808a2798efedebb513403cf608bab0e9a810106))
+
+
+### Bug Fixes
+
+* resolve the worker environment per request ([a2549ce](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/a2549ce32daf01016c752a46d088842b2aa6dadc))
+
 ## [1.1.1](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.1.0...v1.1.1) (2026-11-30)
 
 
