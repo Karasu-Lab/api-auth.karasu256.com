@@ -20,11 +20,6 @@ import { handleXboxAppLink, handleXboxCallback, handleXboxLink } from './routes/
 import { handleOAuthLink, handleOAuthLinkHandoff, handleOAuthSignIn } from './routes/oauth-link';
 import { rewriteLegacyApiRequest } from './lib/api-v1-rewrite';
 
-let resolvedEnv: Env | undefined;
-const env = new Proxy({} as Env, {
-  get: (_, key) => (resolvedEnv ??= resolveEnv(cfEnv as Env))[key as keyof Env],
-});
-
 function handleError(error: unknown, request: Request): Response {
   if (error instanceof SecretRotationNotAllowedError) return Response.json({ error: 'invalid_client', error_description: error.message }, { status: 400 });
   if (error instanceof UploadVerificationError) return Response.json({ error: error.message }, { status: 502 });
@@ -50,50 +45,52 @@ function handleError(error: unknown, request: Request): Response {
   return Response.json({ error: 'Internal Server Error' }, { status: 500 });
 }
 
-const app = new Elysia({ adapter: CloudflareAdapter, aot: false, normalize: 'typebox' })
-  .parser('none', () => ({}))
-  .onError(({ error, request }) => handleError(error, request))
-  .get('/api/version', () => ({ version: env.SERVER_VERSION ?? '' }))
-  .get('/api/v1/users/me/providers', ({ request }) => handleProviderList(env, request))
-  .get('/api/v1/users/me/providers/stream', ({ request }) => handleProviderStream(env, request))
-  .get('/api/v1/users/me/authorized-apps', ({ request }) => handleAuthorizedAppList(env, request))
-  .get('/api/v1/users/me/security', ({ request }) => handleSecuritySettings(env, request))
-  .get('/api/v1/users/me/authorized-apps/:id', ({ request, params }) => handleAuthorizedAppDetails(env, request, params.id))
-  .get('/api/v1/users/me/providers/:providerId/details', ({ request, params }) => handleProviderDetails(env, request, params.providerId))
-  .get('/api/auth/callback/xbox', ({ request }) => handleXboxCallback(env, request))
-  .post('/api/v1/oauth/link', ({ request }) => handleOAuthLink(env, request), { parse: 'none' })
-  .post('/api/v1/oauth/sign-in', ({ request }) => handleOAuthSignIn(env, request), { parse: 'none' })
-  .get('/api/v1/oauth/link/continue', ({ request }) => handleOAuthLinkHandoff(env, request))
-  .get('/api/v1/xbox/link',({ request }) => handleXboxLink(env, request))
-  .post('/api/v1/xbox/link', ({ request }) => handleXboxAppLink(env, request))
-  .get('/api/v1/xbox/callback', ({ request }) => handleXboxCallback(env, request))
-  .post(
-    '/api/auth/oauth2/client/rotate-secret',
-    async ({ request }) => {
-      await assertSecretRotationAllowed(env, request);
-      return withAuth(env, (auth) => auth.handler(request));
-    },
-    { parse: 'none' }
-  )
-  .all(
-    '/*',
-    async ({ request }) => {
-      const body =
-        request.method === 'GET' || request.method === 'HEAD'
-          ? undefined
-          : await request
-              .clone()
-              .json()
-              .catch(() => null);
-      const context: DispatchContext = { env, request, pathname: new URL(request.url).pathname, body };
-      for (const Dispatchable of dispatchables) {
-        const dispatchable = new Dispatchable(context);
-        if (dispatchable.matches()) return dispatchable.handle();
-      }
-      throw new NotFoundError();
-    },
-    { parse: 'none' }
-  );
+function createApp(env: Env) {
+  return new Elysia({ adapter: CloudflareAdapter, aot: false, normalize: 'typebox' })
+    .parser('none', () => ({}))
+    .onError(({ error, request }) => handleError(error, request))
+    .get('/api/version', () => ({ version: env.SERVER_VERSION ?? '' }))
+    .get('/api/v1/users/me/providers', ({ request }) => handleProviderList(env, request))
+    .get('/api/v1/users/me/providers/stream', ({ request }) => handleProviderStream(env, request))
+    .get('/api/v1/users/me/authorized-apps', ({ request }) => handleAuthorizedAppList(env, request))
+    .get('/api/v1/users/me/security', ({ request }) => handleSecuritySettings(env, request))
+    .get('/api/v1/users/me/authorized-apps/:id', ({ request, params }) => handleAuthorizedAppDetails(env, request, params.id))
+    .get('/api/v1/users/me/providers/:providerId/details', ({ request, params }) => handleProviderDetails(env, request, params.providerId))
+    .get('/api/auth/callback/xbox', ({ request }) => handleXboxCallback(env, request))
+    .post('/api/v1/oauth/link', ({ request }) => handleOAuthLink(env, request), { parse: 'none' })
+    .post('/api/v1/oauth/sign-in', ({ request }) => handleOAuthSignIn(env, request), { parse: 'none' })
+    .get('/api/v1/oauth/link/continue', ({ request }) => handleOAuthLinkHandoff(env, request))
+    .get('/api/v1/xbox/link',({ request }) => handleXboxLink(env, request))
+    .post('/api/v1/xbox/link', ({ request }) => handleXboxAppLink(env, request))
+    .get('/api/v1/xbox/callback', ({ request }) => handleXboxCallback(env, request))
+    .post(
+      '/api/auth/oauth2/client/rotate-secret',
+      async ({ request }) => {
+        await assertSecretRotationAllowed(env, request);
+        return withAuth(env, (auth) => auth.handler(request));
+      },
+      { parse: 'none' }
+    )
+    .all(
+      '/*',
+      async ({ request }) => {
+        const body =
+          request.method === 'GET' || request.method === 'HEAD'
+            ? undefined
+            : await request
+                .clone()
+                .json()
+                .catch(() => null);
+        const context: DispatchContext = { env, request, pathname: new URL(request.url).pathname, body };
+        for (const Dispatchable of dispatchables) {
+          const dispatchable = new Dispatchable(context);
+          if (dispatchable.matches()) return dispatchable.handle();
+        }
+        throw new NotFoundError();
+      },
+      { parse: 'none' }
+    );
+}
 
 function normalizePath(request: Request): Request {
   const url = new URL(request.url);
@@ -107,10 +104,11 @@ export default {
   async fetch(rawRequest: Request): Promise<Response> {
     const request = normalizePath(rawRequest);
     try {
+      const env = resolveEnv(cfEnv as Env);
       const preflight = await handlePreflight(env, request);
       if (preflight) return preflight;
       const rejected = await rejectInvalidSignature(env, request);
-      return await withCors(env, request, rejected ?? (await app.fetch(rewriteLegacyApiRequest(request))));
+      return await withCors(env, request, rejected ?? (await createApp(env).fetch(rewriteLegacyApiRequest(request))));
     } catch (error) {
       return handleError(error, request);
     }
