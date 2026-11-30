@@ -45,6 +45,13 @@ import { CreateTestAccountDispatch, DeleteTestAccountDispatch } from './test-acc
 import { UnlinkAccountDispatch } from './unlink-account';
 import { AndroidAssetLinksDispatch } from './android-asset-links';
 import { GetUserProfileDispatch, UpdateUserProfileDispatch } from './user-profile';
+import {
+  DeleteLinkedProviderDispatch,
+  GetFirebaseUidDispatch,
+  GetUserImageDispatch,
+  ListLinkedProvidersDispatch,
+  SetUserImageDispatch,
+} from './user-account-data';
 
 export const dispatchables: DispatchableClass[] = [
   SetPasswordDispatch,
@@ -92,6 +99,11 @@ export const dispatchables: DispatchableClass[] = [
   DeleteTestAccountDispatch,
   GetUserProfileDispatch,
   UpdateUserProfileDispatch,
+  GetUserImageDispatch,
+  SetUserImageDispatch,
+  GetFirebaseUidDispatch,
+  ListLinkedProvidersDispatch,
+  DeleteLinkedProviderDispatch,
   LinkMinecraftDispatch,
   MinecraftVerifyStatusDispatch,
   WellKnownMetadataDispatch,
