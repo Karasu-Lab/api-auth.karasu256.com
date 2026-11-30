@@ -1,7 +1,7 @@
 {
   "name": "api-auth.karasu256.com",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "CLOUDFLARE_ENV=local vite dev --port 8790 --strictPort",
