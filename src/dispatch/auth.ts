@@ -1,6 +1,7 @@
 import { normalizeClientAuthentication } from '../lib/client-authentication';
 import { CookieSessionStore } from '../lib/cookie-session';
 import type { Dispatchable, DispatchContext } from '../lib/dispatch';
+import { linkTrustedResources } from '../lib/oauth-resources';
 import { withCdnProfileAvatarUrls } from '../lib/profile-avatar';
 import { withOAuthProxyCallback, withOAuthProxyState } from '../lib/oauth-proxy';
 import { withAuth } from '../lib/request-auth';
@@ -24,6 +25,7 @@ export class AuthDispatch implements Dispatchable {
     const { env, request, pathname } = this.context;
     const rejectedTurnstile = await new TurnstileGate(env, request).reject();
     if (rejectedTurnstile) return rejectedTurnstile;
+    await linkTrustedResources(env, request, pathname);
     const resent = await resendVerificationForUnverifiedUser(env, request, pathname);
     if (resent) return resent;
     const cookieSession =
