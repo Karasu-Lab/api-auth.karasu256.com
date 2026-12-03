@@ -41,7 +41,7 @@ interface CachedToken {
 
 let cachedToken: CachedToken | undefined;
 
-async function getAccessToken(env: Env, account: ServiceAccount): Promise<string> {
+async function getAccessToken(account: ServiceAccount): Promise<string> {
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
 
   const key = await importPKCS8(account.private_key.replace(/\\n/g, '\n'), 'RS256');
@@ -70,7 +70,7 @@ async function identityToolkit<T>(env: Env, path: string, body: unknown): Promis
   const account = serviceAccount(env);
   const emulator = env.FIREBASE_AUTH_EMULATOR_HOST;
   const origin = emulator ? `http://${emulator}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com';
-  const token = emulator ? 'owner' : await getAccessToken(env, account);
+  const token = emulator ? 'owner' : await getAccessToken(account);
 
   const response = await fetch(`${origin}/v1/projects/${account.project_id}${path}`, {
     method: 'POST',

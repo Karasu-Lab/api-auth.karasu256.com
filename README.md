@@ -4,15 +4,4 @@ The single Better Auth instance for Karasu Lab — email/password, Google, GitHu
 
 It is deployed as two separate workers by `.github/workflows/deploy.yml`: `api-auth-karasu256-com` serves production (`api-auth.karasu256.com`) from `main`, and `dev-api-auth-karasu256-com` serves the preview environment on `dev-api-auth.karasu256.com` (the `dev` environment in `wrangler.jsonc`, selected with `CLOUDFLARE_ENV=dev`) from every other branch. Per-branch Previews are not used. The non-secret variables (`APP_ENV`, `BETTER_AUTH_URL`, `AUTH_UI_URL`, and so on) are not defined in `wrangler.jsonc`; they are injected from the `production` / `preview` GitHub Environment variables (or repository-level variables when both share a value) through `secret-names`.
 
-Set the GitHub Actions variable `ANDROID_DEEPLINK_INFO` to a JSON object keyed by Android package name. Each value must include SHA-256 signing fingerprints and custom URI schemes, for example:
-
-```json
-{
-  "com.karasu256.karasulab": {
-    "fingerprints": ["00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF"],
-    "protocols": ["karasulab://"]
-  }
-}
-```
-
-The worker publishes the fingerprints as standard Digital Asset Links at `/.well-known/assetlinks.json`; custom URI schemes remain app-manifest configuration because they are not part of the Digital Asset Links format.
+This worker is the source of truth for passkeys. `WEBAUTHN_RP_ID`, `WEBAUTHN_EXPECTED_ORIGINS` and `ANDROID_APPS` are defined in `wrangler.jsonc`, and the deploy workflow excludes GitHub variables of the same names. The statements are published at `/.well-known/assetlinks.json`, which the web apps, including the RP ID host, serve by rewriting to this worker. `ANDROID_APPS` is the only place that lists signing certificate fingerprints, separately for production and preview; both the statements and the `android:apk-key-hash:` origins are derived from it.

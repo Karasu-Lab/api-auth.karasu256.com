@@ -32,6 +32,7 @@ jobs:
         with:
           vars-json: ${{ steps.server-version.outputs.vars_json }}
           secrets-json: ${{ toJSON(secrets) }}
+          exclude: WEBAUTHN_RP_ID WEBAUTHN_EXPECTED_ORIGINS ANDROID_APPS
 
   preview:
     if: github.ref_name != github.event.repository.default_branch
@@ -59,3 +60,4 @@ jobs:
         with:
           vars-json: ${{ steps.server-version.outputs.vars_json }}
           secrets-json: ${{ toJSON(secrets) }}
+          exclude: WEBAUTHN_RP_ID WEBAUTHN_EXPECTED_ORIGINS ANDROID_APPS

@@ -13,6 +13,15 @@
   "routes": [{ "pattern": "api-auth.karasu256.com", "custom_domain": true }],
   "vars": {
     "APP_ENV": "production",
+    "WEBAUTHN_RP_ID": "karasu256.com",
+    "WEBAUTHN_EXPECTED_ORIGINS": "[\"https://accounts.karasu256.com\",\"https://auth.karasu256.com\",\"https://sso.karasu256.com\",\"https://karasu256.com\"]",
+    "ANDROID_APPS": {
+      "package_names": ["com.karasu256.karasulab", "com.karasu256.karasulab.fdroid"],
+      "sha256_cert_fingerprints": [
+        "F4:00:D1:08:26:4C:0C:0F:24:5F:C7:96:31:D2:C7:C6:BF:44:C9:58:73:5D:6A:46:3B:CD:D1:5B:3E:12:B6:0E",
+        "F5:2E:C5:70:A6:62:30:DE:30:19:B0:32:91:47:BA:12:82:4B:E9:43:CE:A6:3B:FC:DE:2C:85:FE:AD:53:60:4C",
+      ],
+    },
     "BETTER_AUTH_URL": "https://api-auth.karasu256.com",
     "AUTH_UI_URL": "https://auth.karasu256.com",
     "SSO_UI_URL": "https://sso.karasu256.com",
@@ -39,6 +48,14 @@
       "name": "dev-api-auth-karasu256-com",
       "vars": {
         "APP_ENV": "preview",
+        "WEBAUTHN_RP_ID": "karasu256.com",
+        "WEBAUTHN_EXPECTED_ORIGINS": "[\"https://dev-accounts.karasu256.com\",\"https://dev-auth.karasu256.com\",\"https://dev-sso.karasu256.com\",\"https://dev.karasu256.com\"]",
+        "ANDROID_APPS": {
+          "package_names": ["com.karasu256.karasulab", "com.karasu256.karasulab.debug"],
+          "sha256_cert_fingerprints": [
+            "E1:07:CF:BD:A5:8F:92:49:B5:6B:61:67:9A:C9:20:C7:D1:47:57:58:C6:4F:6A:98:5A:E9:57:8C:E0:63:F5:D2",
+          ],
+        },
         "BETTER_AUTH_URL": "https://dev-api-auth.karasu256.com",
         "AUTH_UI_URL": "https://dev-auth.karasu256.com",
         "SSO_UI_URL": "https://dev-sso.karasu256.com",
@@ -69,6 +86,7 @@
       ],
       "vars": {
         "APP_ENV": "local",
+        "WEBAUTHN_RP_ID": "karasu256.com",
         "ANDROID_APP_SCHEME": "karasulab",
         "ALLOWED_HOSTS": "local-api-auth.karasu256.com",
         "BETTER_AUTH_URL": "http://localhost:8790",

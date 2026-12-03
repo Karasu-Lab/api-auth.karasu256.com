@@ -1,11 +1,7 @@
 import { Redis } from '@upstash/redis/cloudflare';
 import { log } from '@karasu-lab/utils/server/log';
 
-interface SetOptions {
-  ex?: number;
-  nx?: boolean;
-  xx?: boolean;
-}
+type SetOptions = Parameters<Redis['set']>[2];
 
 const PING_TIMEOUT_MS = 1000;
 const RECHECK_INTERVAL_MS = 30_000;
