@@ -13,6 +13,7 @@ import {
 } from '@karasu-lab/types/shared';
 import { BadRequestError, HttpError, NotFoundError, UnauthorizedError } from '@karasu-lab/types/server';
 import type { Dispatchable, DispatchContext } from '../lib/dispatch';
+import { OAuthClientDeleteRepository } from '../lib/redis/oauth-client-repositories';
 import { withAuth } from '../lib/request-auth';
 import { SecretRotationNotAllowedError } from '../lib/secret-rotation-error';
 import { presignUploadUrl, storageEnv } from '../lib/storage';
@@ -46,10 +47,10 @@ async function hashClientSecret(secret: string): Promise<string> {
 }
 
 async function syncClientAuthMethod(
+  env: Env,
   db: ReturnType<typeof createDb>,
   client: { clientId: string; clientSecret: string | null; grantTypes: string[] | null; tokenEndpointAuthMethod: string | null },
-  publicFlag: boolean,
-  issueSecret: boolean
+  publicFlag: boolean
 ): Promise<string | undefined> {
   const grantTypes = client.grantTypes ?? [];
   const isDeviceClient = grantTypes.includes(DEVICE_CODE_GRANT_TYPE) && !grantTypes.includes('authorization_code');
@@ -58,26 +59,18 @@ async function syncClientAuthMethod(
   const authMethodIsManaged =
     client.tokenEndpointAuthMethod === null || client.tokenEndpointAuthMethod === 'none' || client.tokenEndpointAuthMethod === 'client_secret_basic';
   if (!authMethodIsManaged || targetAuthMethod === currentAuthMethod) return undefined;
-  if (targetAuthMethod === 'none') {
-    await db
-      .update(schema.oauthClients)
-      .set({ tokenEndpointAuthMethod: 'none', clientSecret: null, jwks: null, jwksUri: null, updatedAt: new Date() })
-      .where(eq(schema.oauthClients.clientId, client.clientId));
-    return undefined;
-  }
-  if (client.clientSecret) {
-    await db
-      .update(schema.oauthClients)
-      .set({ tokenEndpointAuthMethod: 'client_secret_basic', updatedAt: new Date() })
-      .where(eq(schema.oauthClients.clientId, client.clientId));
-    return undefined;
-  }
-  if (!issueSecret) return undefined;
-  const newClientSecret = generateClientSecret();
+
+  const newClientSecret = targetAuthMethod === 'client_secret_basic' && !client.clientSecret ? generateClientSecret() : undefined;
   await db
     .update(schema.oauthClients)
-    .set({ tokenEndpointAuthMethod: 'client_secret_basic', clientSecret: await hashClientSecret(newClientSecret), updatedAt: new Date() })
+    .set({
+      tokenEndpointAuthMethod: targetAuthMethod,
+      ...(targetAuthMethod === 'none' && { clientSecret: null, jwks: null, jwksUri: null }),
+      ...(newClientSecret && { clientSecret: await hashClientSecret(newClientSecret) }),
+      updatedAt: new Date(),
+    })
     .where(eq(schema.oauthClients.clientId, client.clientId));
+  await new OAuthClientDeleteRepository(env).delete(schema.oauthClients, [{ field: 'clientId', value: client.clientId }]);
   return newClientSecret;
 }
 
@@ -114,12 +107,7 @@ export class ListOAuthClientInfoDispatch implements Dispatchable {
     const db = createDb(env.DATABASE_URL);
     try {
       const clients = await db
-        .select({
-          clientId: schema.oauthClients.clientId,
-          clientSecret: schema.oauthClients.clientSecret,
-          grantTypes: schema.oauthClients.grantTypes,
-          tokenEndpointAuthMethod: schema.oauthClients.tokenEndpointAuthMethod,
-        })
+        .select({ clientId: schema.oauthClients.clientId })
         .from(schema.oauthClients)
         .where(eq(schema.oauthClients.userId, session.user.id));
       if (clients.length === 0) return Response.json([]);
@@ -133,12 +121,6 @@ export class ListOAuthClientInfoDispatch implements Dispatchable {
             clients.map((client) => client.clientId)
           )
         );
-
-      const clientById = new Map(clients.map((client) => [client.clientId, client]));
-      for (const row of rows) {
-        const client = clientById.get(row.clientId);
-        if (client) await syncClientAuthMethod(db, client, row.public, false);
-      }
 
       const body: OAuthClientInfoResponse[] = rows.map((row) => ({
         client_id: row.clientId,
@@ -280,7 +262,7 @@ export class UpsertOAuthClientInfoDispatch implements Dispatchable {
         .values({ clientId, authorId: session.user.id, ...values })
         .onConflictDoUpdate({ target: schema.oauthClientInfo.clientId, set: values });
 
-      const newClientSecret = await syncClientAuthMethod(db, client, values.public, true);
+      const newClientSecret = await syncClientAuthMethod(env, db, client, values.public);
 
       const findResource = async (identifier: string) => {
         const [row] = await db
