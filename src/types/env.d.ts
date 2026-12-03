@@ -14,7 +14,9 @@ declare global {
     OAUTH_PROXY_URL?: string;
     OAUTH_PROXY_SECRET?: string;
     TRUSTED_ORIGINS: string;
+    WEBAUTHN_RP_ID: string;
     WEBAUTHN_EXPECTED_ORIGINS: string;
+    ANDROID_APPS?: unknown;
     TURNSTILE_HOSTNAMES?: string;
     BATCH_WORKS_MAX_CONCURRENCY: string;
     BETTER_AUTH_SECRET: string;
@@ -58,7 +60,6 @@ declare global {
     STORAGE_REGION?: string;
     STORAGE_PRESIGN_TTL_SECONDS?: string;
     UPLOAD_INTENT_TTL_SECONDS?: string;
-    ASSETLINK_HOST?: string;
     SERVER_VERSION?: string;
   }
 }

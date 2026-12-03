@@ -1,17 +1,16 @@
-export async function handleAndroidAssetLinks(assetlinkHost: string | undefined): Promise<Response> {
-  if (!assetlinkHost) {
+import { parseAndroidApps } from './android-apps';
+
+export function handleAndroidAssetLinks(config: unknown): Response {
+  const { data } = parseAndroidApps(config);
+  if (!data) {
     return Response.json(
-      { error: 'assetlink_host_not_configured', reason: 'The ASSETLINK_HOST GitHub Actions variable is not configured.' },
+      { error: 'android_asset_links_invalid', reason: 'ANDROID_APPS is missing or has an invalid shape.' },
       { status: 503, headers: { 'cache-control': 'no-store' } },
     );
   }
-  try {
-    const res = await fetch(`https://${assetlinkHost}/asset-links`);
-    if (!res.ok) {
-      return Response.json({ error: 'upstream_error' }, { status: 502, headers: { 'cache-control': 'no-store' } });
-    }
-    return Response.json(await res.json(), { headers: { 'cache-control': 'public, max-age=300' } });
-  } catch {
-    return Response.json({ error: 'upstream_unreachable' }, { status: 502, headers: { 'cache-control': 'no-store' } });
-  }
+  const statements = data.package_names.map((packageName) => ({
+    relation: ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds'],
+    target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: data.sha256_cert_fingerprints },
+  }));
+  return Response.json(statements, { headers: { 'cache-control': 'public, max-age=300' } });
 }

@@ -1,5 +1,6 @@
 import { authConfigSchema, type AuthConfig } from '@karasu-lab/types/server';
 import { z } from 'zod';
+import { getAndroidOrigins } from './lib/android-apps';
 
 export type { AuthConfig };
 
@@ -22,18 +23,15 @@ function parseOptionalStringArray(name: string, raw: string | undefined): string
   return raw ? parseStringArray(name, raw) : [];
 }
 
-const rpIdByAppEnv: Record<Env['APP_ENV'], string> = {
-  production: 'karasu256.com',
-  preview: 'dev.karasu256.com',
-  local: 'karasu256.com',
-};
-
 export function getAuthConfig(env: Env): AuthConfig {
   return authConfigSchema.parse({
     webauthn: {
-      rpId: rpIdByAppEnv[env.APP_ENV],
+      rpId: env.WEBAUTHN_RP_ID,
       rpName: 'Karasu Lab',
-      expectedOrigins: parseStringArray('WEBAUTHN_EXPECTED_ORIGINS', env.WEBAUTHN_EXPECTED_ORIGINS),
+      expectedOrigins: [
+        ...parseStringArray('WEBAUTHN_EXPECTED_ORIGINS', env.WEBAUTHN_EXPECTED_ORIGINS),
+        ...getAndroidOrigins(env.ANDROID_APPS),
+      ],
     },
     trustedOrigins: parseStringArray('TRUSTED_ORIGINS', env.TRUSTED_ORIGINS),
     turnstileHostnames: parseOptionalStringArray('TURNSTILE_HOSTNAMES', env.TURNSTILE_HOSTNAMES),
