@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.3.0...v1.4.0) (2026-12-03)
+
+
+### Features
+
+* make api-auth the source of truth for passkeys ([b73139c](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/b73139c4c92451d926751f5e7992820549ba8b54))
+
+
+### Bug Fixes
+
+* invalidate the cached OAuth client when its auth method changes ([1f0daa0](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/1f0daa09becfada2c5ebe44c5ed3d6979d0e991a))
+
 ## [1.3.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.2.0...v1.3.0) (2026-12-03)
 
 
