@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+
+### Features
+
+* link karasu256.com resources to OAuth clients automatically ([ca16fb2](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/ca16fb2d6d0f11fb09ff942d0b11b1f7fc2edb6a))
+
 ## [1.2.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.1.1...v1.2.0) (2026-11-30)
 
 
