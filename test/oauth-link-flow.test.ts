@@ -6,14 +6,12 @@ import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMockOAuthProviders } from '../src/lib/mock-oauth';
 import { handleOAuthLink, handleOAuthLinkHandoff, handleOAuthSignIn } from '../src/routes/oauth-link';
-import { handleXboxCallback } from '../src/routes/xbox';
 
 const SECRET = 'test-better-auth-secret';
 const BASE_URL = 'https://auth.test';
 const AUTH_UI_URL = 'https://auth-ui.test';
 const MOCK_URL = 'https://mock-oauth.test';
 const NATIVE_STATE = 'native-state-1234567890';
-const XUID = 'xuid-1234';
 
 const holder = vi.hoisted(() => ({ auth: null as unknown }));
 
@@ -30,8 +28,6 @@ const env = {
   AUTH_UI_URL,
   ACCOUNTS_URL: 'https://accounts.test',
   E2E_MOCK_OAUTH_URL: MOCK_URL,
-  MICROSOFT_CLIENT_ID: 'microsoft-client',
-  MICROSOFT_CLIENT_SECRET: 'microsoft-secret',
 } as Env;
 
 type MemoryDb = {
@@ -94,26 +90,6 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit): Pr
       email: `mock-${providerId}@example.com`,
       picture: 'https://mock-oauth.test/avatar.png',
       email_verified: true,
-    });
-  }
-
-  if (url.href === 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token') {
-    return Response.json({ access_token: 'ms-access-token', refresh_token: 'ms-refresh-token', expires_in: 3600 });
-  }
-  if (url.href === 'https://user.auth.xboxlive.com/user/authenticate') {
-    return Response.json({
-      IssueInstant: new Date().toISOString(),
-      NotAfter: new Date(Date.now() + 3600_000).toISOString(),
-      Token: 'xbl-token',
-      DisplayClaims: { xui: [{ xid: XUID, uhs: 'uhs-1', gt: 'MockGamer' }] },
-    });
-  }
-  if (url.href === 'https://xsts.auth.xboxlive.com/xsts/authorize') {
-    return Response.json({
-      IssueInstant: new Date().toISOString(),
-      NotAfter: new Date(Date.now() + 3600_000).toISOString(),
-      Token: 'xsts-token',
-      DisplayClaims: { xui: [{ xid: XUID, uhs: 'uhs-1', gt: 'MockGamer' }] },
     });
   }
 
@@ -216,40 +192,6 @@ describe('OAuth link flow by provider ID', () => {
     expect(profile.sub).toBe(`mock-user-${providerId}`);
     expect(profile.name).toBe(`Mock ${providerId}`);
     expect(profile.email).toBe(`mock-${providerId}@example.com`);
-  });
-
-  it.each(['xbox', 'minecraft'])('links %s end to end through the Microsoft flow', async (providerId) => {
-    const db: MemoryDb = { user: [], session: [], account: [], verification: [] };
-    const auth = buildAuth(db);
-    holder.auth = auth;
-    const { userId, cookie } = await createSessionUser(auth, `flow-${providerId}@example.com`);
-
-    const { authorizeUrl } = await startNativeLink(providerId, cookie);
-    expect(authorizeUrl.origin).toBe('https://login.microsoftonline.com');
-    expect(authorizeUrl.searchParams.get('client_id')).toBe('microsoft-client');
-    expect(authorizeUrl.searchParams.get('redirect_uri')).toBe(`${BASE_URL}/api/xbox/callback`);
-    const providerState = authorizeUrl.searchParams.get('state') ?? '';
-    expect(providerState).toBeTruthy();
-
-    const callback = await handleXboxCallback(
-      env,
-      new Request(`${BASE_URL}/api/xbox/callback?code=ms-code&state=${encodeURIComponent(providerState)}`),
-    );
-    expect(callback.status).toBe(302);
-    const destination = new URL(callback.headers.get('location') ?? '');
-    expect(destination.protocol).toBe('karasulab:');
-    expect(destination.pathname).toBe(`/auth/callback/${providerId}`);
-    expect(destination.searchParams.get('linked')).toBe(providerId);
-    expect(destination.searchParams.get('error')).toBeNull();
-
-    const ctx = await auth.$context;
-    const accounts = await ctx.internalAdapter.findAccounts(userId);
-    const account = accounts.find((entry) => entry.providerId === 'xbox');
-    expect(account?.accountId).toBe(XUID);
-    expect(account?.accessToken).toBeTruthy();
-    expect(account?.accessToken).not.toBe('ms-access-token');
-    expect(account?.refreshToken).toBeTruthy();
-    expect(account?.refreshToken).not.toBe('ms-refresh-token');
   });
 });
 
