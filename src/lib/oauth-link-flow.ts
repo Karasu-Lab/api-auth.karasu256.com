@@ -180,19 +180,21 @@ export class OAuthLinkFlow {
         const next = encodeURIComponent(`${this.env.BETTER_AUTH_URL.replace(/\/+$/, '')}/api/v1/xbox/link`);
         return `${this.env.AUTH_UI_URL.replace(/\/+$/, '')}/sign-in?next=${next}`;
       }
-      if (!this.env.MICROSOFT_CLIENT_ID) return this.linkingUrl();
+      const { microsoft } = createSocialProviders(this.env);
+      if (!microsoft) return this.linkingUrl();
       const state = await this.createLinkState(session.user.id);
       const signedState = await this.signStateForProxy(state);
-      return this.buildAuthorizeUrl(this.env.MICROSOFT_CLIENT_ID, signedState);
+      return this.buildAuthorizeUrl(microsoft.clientId, signedState);
     });
     return Response.redirect(destination, 302);
   }
 
   async startXboxAppLink(request: Request, callbackURL?: string, providerId: string = OAuthLinkFlow.XBOX_PROVIDER_ID): Promise<Response> {
-    if (!this.env.MICROSOFT_CLIENT_ID) {
+    const { microsoft } = createSocialProviders(this.env);
+    if (!microsoft) {
       return Response.json({
         error: 'xbox_link_not_configured',
-        reason: 'Microsoft OAuth client ID is not configured.',
+        reason: 'The Microsoft client credentials are not configured.',
       }, { status: 503 });
     }
     const url = await withAuth(this.env, async (auth: Auth) => {
@@ -200,7 +202,7 @@ export class OAuthLinkFlow {
       if (!session) return null;
       const state = await this.createLinkState(session.user.id, true, callbackURL, providerId);
       const signedState = await this.signStateForProxy(state);
-      return this.buildAuthorizeUrl(this.env.MICROSOFT_CLIENT_ID!, signedState);
+      return this.buildAuthorizeUrl(microsoft.clientId, signedState);
     });
     if (!url) return Response.json({ error: 'unauthorized', reason: 'An authenticated session is required to link an account.' }, { status: 401 });
     return Response.json({ url });
@@ -223,7 +225,7 @@ export class OAuthLinkFlow {
 
     const code = url.searchParams.get('code');
     if (!code || !state) return fail('xbox_link_missing_code', 'Microsoft did not return an authorization code.');
-    if (!this.env.MICROSOFT_CLIENT_ID || !this.env.MICROSOFT_CLIENT_SECRET) {
+    if (!createSocialProviders(this.env).microsoft) {
       return fail('xbox_link_not_configured', 'The Microsoft client credentials are not configured on the server.');
     }
 
@@ -501,12 +503,14 @@ export class OAuthLinkFlow {
   }
 
   private async exchangeCode(code: string): Promise<XboxLinkExchange> {
+    const { microsoft } = createSocialProviders(this.env);
+    if (!microsoft) throw new XboxLinkError('xbox_link_not_configured', 'The Microsoft client credentials are not configured on the server.');
     const res = await fetch(OAuthLinkFlow.MICROSOFT_TOKEN_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: this.env.MICROSOFT_CLIENT_ID!,
-        client_secret: this.env.MICROSOFT_CLIENT_SECRET!,
+        client_id: microsoft.clientId,
+        client_secret: microsoft.clientSecret,
         grant_type: 'authorization_code',
         code,
         redirect_uri: this.xboxCallbackUrl(),
