@@ -3,6 +3,7 @@ import { createDb } from '../db/create-db';
 import { SseServerStream } from '@karasu-lab/sdk/sse';
 import { ProviderStreamEvent, type ProviderStreamEvents } from '@karasu-lab/types/shared';
 import { createAuth } from '../lib/auth';
+import { createSocialProviders } from '../lib/social-providers';
 import { getLinkableProviderClients, type LinkableProviderClient } from '../lib/linkable-providers';
 import { getProviderProfile, streamProviderProfiles, type ProviderProfile } from '../lib/provider-profile';
 import { withAuth } from '../lib/request-auth';
@@ -12,9 +13,10 @@ type ProviderStreamEventsWithClients = ProviderStreamEvents & {
 };
 
 function profileOptions(env: Env) {
+  const { microsoft } = createSocialProviders(env);
   return {
-    microsoftClientId: env.MICROSOFT_CLIENT_ID,
-    microsoftClientSecret: env.MICROSOFT_CLIENT_SECRET,
+    microsoftClientId: microsoft?.clientId,
+    microsoftClientSecret: microsoft?.clientSecret,
   };
 }
 

@@ -105,8 +105,6 @@
         "FIREBASE_AUTH_EMULATOR_HOST": "127.0.0.1:9099",
         "RESEND_API_KEY": "re_local_development",
         "RESEND_FROM_EMAIL": "noreply@example.com",
-        "MICROSOFT_CLIENT_ID": "local-development-microsoft-client-id",
-        "MICROSOFT_CLIENT_SECRET": "local-development-microsoft-client-secret",
         "CDN_URL": "http://localhost:8788",
         "STORAGE_ENDPOINT": "http://localhost:8333",
         "STORAGE_BUCKET": "cdn-local",
