@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.4.0...v1.5.0) (2026-12-11)
+
+
+### Features
+
+* skip the email verification in the local environment ([79429af](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/79429af0b7cd3942973cf8cc88e72546b65de1c2))
+
+
+### Bug Fixes
+
+* derive the Microsoft link settings from the social providers ([f4d59e5](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/f4d59e5be7b84cf7ee4fef688ef42a4d1e19e2c6))
+
 ## [1.4.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.3.0...v1.4.0) (2026-12-03)
 
 
