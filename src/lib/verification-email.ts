@@ -17,6 +17,7 @@ function resolveVerificationUrl(env: Env, url: string): string {
 }
 
 export async function sendVerificationEmail(env: Env, { email, url: rawUrl }: VerificationEmail): Promise<void> {
+  if (env.APP_ENV === 'local') return;
   const url = resolveVerificationUrl(env, rawUrl);
   const { error } = await new Resend(env.RESEND_API_KEY).emails.send({
     from: env.RESEND_FROM_EMAIL,

@@ -14,7 +14,7 @@ async function consume(kv: KVNamespace, key: string, limit: number): Promise<boo
 
 export async function sendVerificationWithLimit(env: Env, email: string, request: Request): Promise<boolean> {
   const kv = env.VERIFICATION_RESEND_KV;
-  if (kv) {
+  if (kv && env.APP_ENV !== 'local') {
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
     const allowed = (await consume(kv, `resend:email:${email}`, 3)) && (await consume(kv, `resend:ip:${ip}`, 10));
     if (!allowed) return false;
