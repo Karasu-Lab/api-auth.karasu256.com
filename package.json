@@ -4,7 +4,7 @@
   "version": "1.4.0",
   "type": "module",
   "scripts": {
-    "dev": "CLOUDFLARE_ENV=local vite dev --port 8790 --strictPort",
+    "dev": "CLOUDFLARE_INCLUDE_PROCESS_ENV=true CLOUDFLARE_ENV=local vite dev --port 8790 --strictPort",
     "build": "tsc && vite build && wrangler deploy --dry-run",
     "types": "wrangler types --env-interface Env",
     "test": "vitest run",
