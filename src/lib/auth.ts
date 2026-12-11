@@ -192,7 +192,7 @@ async function createAuthOptions(env: Env, db: Db) {
       user: {
         create: {
           before: async (user) => {
-            return { data: { ...user, image: null } };
+            return { data: { ...user, image: null, ...(env.APP_ENV === 'local' ? { emailVerified: true } : {}) } };
           },
           after: async (user, context) => {
             await new FirebaseLinkUserWork(env, db).enqueue({ userId: user.id });
