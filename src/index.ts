@@ -16,6 +16,7 @@ import { UploadVerificationError } from './lib/upload-verification-error';
 import { handleProviderDetails, handleProviderList, handleProviderStream } from './routes/providers';
 import { handleAuthorizedAppDetails, handleAuthorizedAppList } from './routes/authorized-apps';
 import { handleSecuritySettings } from './routes/security';
+import { handleUserSessions } from './routes/user-sessions';
 import { handleXboxAppLink, handleXboxCallback, handleXboxLink } from './routes/xbox';
 import { handleOAuthLink, handleOAuthLinkHandoff, handleOAuthSignIn } from './routes/oauth-link';
 import { rewriteLegacyApiRequest } from './lib/api-v1-rewrite';
@@ -54,6 +55,7 @@ function createApp(env: Env) {
     .get('/api/v1/users/me/providers/stream', ({ request }) => handleProviderStream(env, request))
     .get('/api/v1/users/me/authorized-apps', ({ request }) => handleAuthorizedAppList(env, request))
     .get('/api/v1/users/me/security', ({ request }) => handleSecuritySettings(env, request))
+    .get('/api/v1/users/me/sessions', ({ request }) => handleUserSessions(env, request))
     .get('/api/v1/users/me/authorized-apps/:id', ({ request, params }) => handleAuthorizedAppDetails(env, request, params.id))
     .get('/api/v1/users/me/providers/:providerId/details', ({ request, params }) => handleProviderDetails(env, request, params.providerId))
     .get('/api/auth/callback/xbox', ({ request }) => handleXboxCallback(env, request))

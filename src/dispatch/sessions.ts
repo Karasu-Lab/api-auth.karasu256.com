@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { Dispatchable, DispatchContext } from '../lib/dispatch';
 import { ActiveSessionCreateRepository, ActiveSessionGetRepository, type ActiveSession } from '../lib/redis/active-session-repositories';
 import { withAuth } from '../lib/request-auth';
+import { classifySessionClient } from '../lib/session-client';
 import { BadRequestError, NotFoundError } from '@karasu-lab/types/server';
 import type { AuthSession, SessionDeviceSource } from '@karasu-lab/types/shared';
 
@@ -112,6 +113,7 @@ export class ListAuthSessionsDispatch implements Dispatchable {
           userId: filter.userId,
           ipAddress: row.ipAddress ?? null,
           userAgent: row.userAgent ?? null,
+          client: classifySessionClient(row.userAgent ?? null),
           createdAt: session.createdAt,
           updatedAt: row.updatedAt.toISOString(),
           expiresAt: row.expiresAt.toISOString(),
