@@ -1,5 +1,5 @@
 import { waitUntil } from 'cloudflare:workers';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, isNotNull } from 'drizzle-orm';
 import { createDb } from '../db/create-db';
 import * as schema from '../db/schema';
 import { SecuritySettingCreateRepository, SecuritySettingGetRepository, type SecuritySettings } from '../lib/redis/security-setting-repositories';
@@ -15,7 +15,7 @@ async function loadSecuritySettings(env: Env, session: RedisSession): Promise<Se
     const [credential] = await db
       .select({ id: schema.accounts.id })
       .from(schema.accounts)
-      .where(and(eq(schema.accounts.userId, userId), eq(schema.accounts.providerId, 'credential')))
+      .where(and(eq(schema.accounts.userId, userId), eq(schema.accounts.providerId, 'credential'), isNotNull(schema.accounts.password)))
       .limit(1);
     const passkeys = await db
       .select({ id: schema.passkeys.id, name: schema.passkeys.name, createdAt: schema.passkeys.createdAt })
