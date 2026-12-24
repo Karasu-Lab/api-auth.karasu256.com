@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.5.1...v1.5.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* report the client of each session from the server ([1ccd0d5](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/1ccd0d509d261f60fae5f809953ae98459abf94a))
+
 ## [1.5.1](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.5.0...v1.5.1) (2026-12-24)
 
 
