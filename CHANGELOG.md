@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.5.0...v1.5.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* report hasPassword only for credential accounts with a password ([49a2b02](https://github.com/Karasu-Lab/api-auth.karasu256.com/commit/49a2b0205d0de9466a6dd9b565b9db3ec1dc455a))
+
 ## [1.5.0](https://github.com/Karasu-Lab/api-auth.karasu256.com/compare/v1.4.0...v1.5.0) (2026-12-11)
 
 
