@@ -1,4 +1,4 @@
-import { Resend } from 'resend';
+import { sendVerificationEmail as sendVerificationEmailTemplate } from '@karasu-lab/utils/email';
 
 interface VerificationEmail {
   email: string;
@@ -19,20 +19,10 @@ function resolveVerificationUrl(env: Env, url: string): string {
 export async function sendVerificationEmail(env: Env, { email, url: rawUrl }: VerificationEmail): Promise<void> {
   if (env.APP_ENV === 'local') return;
   const url = resolveVerificationUrl(env, rawUrl);
-  const { error } = await new Resend(env.RESEND_API_KEY).emails.send({
-    from: env.RESEND_FROM_EMAIL,
-    to: email,
-    subject: 'メールアドレスの確認',
-    html: [
-      '<p>Karasu Lab へのご登録ありがとうございます。</p>',
-      '<p>次のリンクを開いて、メールアドレスを確認してください。</p>',
-      `<p><a href="${url}">メールアドレスを確認する</a></p>`,
-      '<p>心当たりがない場合は、このメールを破棄してください。</p>',
-    ].join(''),
-    text: `Karasu Lab へのご登録ありがとうございます。\n次のリンクを開いて、メールアドレスを確認してください。\n${url}\n心当たりがない場合は、このメールを破棄してください。`,
-  });
-  if (error) {
+  try {
+    await sendVerificationEmailTemplate({ apiKey: env.RESEND_API_KEY, from: env.RESEND_FROM_EMAIL, to: email, verifyUrl: url });
+  } catch (error) {
     console.error('Resend rejected the verification email', error);
-    throw new Error(error.message);
+    throw error;
   }
 }
