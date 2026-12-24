@@ -63,7 +63,7 @@ export class SessionSourceStore {
     return SessionSourceStore.parse(source, session.id);
   }
 
-  private static parse(raw: string, sessionId: string): SessionSourceInfo {
+  static parse(raw: string, sessionId: string): SessionSourceInfo {
     const suffix = `-${sessionId}`;
     const providerId = raw.endsWith(suffix) && raw.length > suffix.length ? raw.slice(0, -suffix.length) : SessionSourceStore.unknownProviderId;
     return { raw, providerId };
