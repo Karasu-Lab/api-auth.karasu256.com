@@ -1,4 +1,6 @@
+import { createElement } from 'react';
 import { Resend } from 'resend';
+import { SignInCodeEmail } from '../emails/SignInCodeEmail';
 
 interface ChallengeEmail {
   email: string;
@@ -18,11 +20,7 @@ export async function sendChallengeEmail(env: Env, { email, otp, expiresAt }: Ch
     from: env.RESEND_FROM_EMAIL,
     to: email,
     subject: 'サインインコード',
-    html: [
-      '<p>Karasu Lab のサインインコードです。</p>',
-      `<p style="font-size:28px;font-weight:600;letter-spacing:0.2em;font-family:monospace">${otp}</p>`,
-      `<p>このコードは ${minutes} 分間有効です。心当たりがない場合は、このメールを破棄してください。</p>`,
-    ].join(''),
+    react: createElement(SignInCodeEmail, { code: otp, minutes }),
     text: `Karasu Lab のサインインコード: ${otp}\nこのコードは ${minutes} 分間有効です。心当たりがない場合は、このメールを破棄してください。`,
   });
   if (error) {
