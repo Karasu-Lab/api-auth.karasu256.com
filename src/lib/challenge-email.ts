@@ -1,4 +1,6 @@
-import { sendSignInCodeEmail } from '@karasu-lab/utils/email';
+import { createElement } from 'react';
+import { Resend } from 'resend';
+import { SignInCodeEmail } from '../emails/SignInCodeEmail';
 
 interface ChallengeEmail {
   email: string;
@@ -14,10 +16,15 @@ interface ChallengeEmail {
  */
 export async function sendChallengeEmail(env: Env, { email, otp, expiresAt }: ChallengeEmail): Promise<void> {
   const minutes = Math.max(1, Math.round((expiresAt.getTime() - Date.now()) / 60_000));
-  try {
-    await sendSignInCodeEmail({ apiKey: env.RESEND_API_KEY, from: env.RESEND_FROM_EMAIL, to: email, code: otp, minutes });
-  } catch (error) {
+  const { error } = await new Resend(env.RESEND_API_KEY).emails.send({
+    from: env.RESEND_FROM_EMAIL,
+    to: email,
+    subject: 'サインインコード',
+    react: createElement(SignInCodeEmail, { code: otp, minutes }),
+    text: `Karasu Lab のサインインコード: ${otp}\nこのコードは ${minutes} 分間有効です。心当たりがない場合は、このメールを破棄してください。`,
+  });
+  if (error) {
     console.error('Resend rejected the sign-in code email', error);
-    throw error;
+    throw new Error(error.message);
   }
 }

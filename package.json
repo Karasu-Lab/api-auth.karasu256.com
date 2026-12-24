@@ -16,6 +16,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.62.5",
     "@types/node": "^26.6.4",
+    "@types/react": "^19.3.4",
     "dotenv-cli": "^11.0.0",
     "drizzle-kit": "^0.31.7",
     "typescript": "~6.0.2",
@@ -33,8 +34,9 @@
     "@better-auth/sso": "1.7.12",
     "@karasu-lab/sdk": "0.1.0-b98320f",
     "@karasu-lab/types": "0.1.0-3d123e6",
-    "@karasu-lab/utils": "0.1.0-b422525",
+    "@karasu-lab/utils": "0.1.0-11f53a9",
     "@paralleldrive/cuid2": "^3.3.0",
+    "@react-email/components": "^1.0.12",
     "@upstash/redis": "^1.41.0",
     "better-auth": "^1.7.12",
     "better-auth-email-challenge": "0.1.5",
@@ -42,6 +44,7 @@
     "elysia": "^1.4.29",
     "jose": "^6.2.5",
     "postgres": "^3.4.7",
+    "react": "^19.3.1",
     "resend": "^4.8.0",
     "zod": "^4.5.4"
   }

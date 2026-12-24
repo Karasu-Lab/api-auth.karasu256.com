@@ -9,10 +9,10 @@ import { jwt, type JwtOptions } from 'better-auth/plugins/jwt';
 import { customSession, genericOAuth, multiSession, oneTimeToken, organization, testUtils } from 'better-auth/plugins';
 import type { Db } from '../db/create-db';
 import * as schema from '../db/schema';
-import { sendPasswordResetEmail } from '@karasu-lab/utils/email';
 import { getAuthConfig } from '../config';
 import { emailChallenges } from '../db/schema/email-challenges';
 import { sendChallengeEmail } from './challenge-email';
+import { sendPasswordResetEmail } from './password-reset-email';
 import { FirebaseDeleteUserWork, FirebaseLinkUserWork, RedisSessionCleanupWork, runBatchWorks } from './batch-works';
 import { assertNoDeviceSessionConflict } from './device-session-conflict';
 import { getLinkedFirebaseUid } from './firebase-link';
@@ -157,7 +157,7 @@ async function createAuthOptions(env: Env, db: Db) {
     emailAndPassword: {
       enabled: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendPasswordResetEmail({ apiKey: env.RESEND_API_KEY, from: env.RESEND_FROM_EMAIL, to: user.email, resetUrl: url });
+        await sendPasswordResetEmail(env, { email: user.email, url });
       },
     },
     emailVerification: {
